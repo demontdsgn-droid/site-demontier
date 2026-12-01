@@ -108,7 +108,7 @@
   }
 
   function inicio() {
-    etapa = 'nome'; nome = ''; servico = ''; acao = ''; negocio = ''; situacao = '';
+    etapa = 'nome'; tentNome = 0; nome = ''; servico = ''; acao = ''; negocio = ''; situacao = '';
     placeholder('Digite o seu nome');
     bot('Oi! Eu sou a Dora, assistente da Demont Design. Como posso te chamar?');
   }
@@ -259,6 +259,17 @@
 
   // texto digitado
   function ehPergunta(t) { return /\?/.test(t) || /^(qual|quais|quanto|quanta|como|quando|quem|onde|por ?que|voc[eê]s?|vcs)\b/i.test(t) || /\b(pre[çc]os?|valor(es)?|desconto|prazo|custa|rob[ôo]|promo[çc][ãa]o)\b/i.test(t); }
+  // só aceita como nome o que parece nome: 1 a 4 palavras só com letras e sem palavras de frase comum
+  var NAO_NOME = ' fala falar comigo conversa conversar quero queria quer preciso precisava precisamos gostaria ajuda ajudar orcamento preco valor valores site logo logotipo marca identidade papelaria voce voces vcs vc sim nao talvez ok obrigado obrigada valeu por favor ola oi tudo bem bom boa dia tarde noite ei hey teste testando tchau ate mais qual quais quanto quanta como quando onde quem que isso aqui tem tenho vou vai pode podem nome ninguem nada nenhum ah eh hum kkk rs rsrs haha atendente humano pessoa robo bot agendar marcar reuniao contato saber ver fazer criar preciso duvida pergunta perguntar alguem algo uma um uns umas o a os as no na meu minha ';
+  function pareceNome(t) {
+    var s = String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    if (!/^[a-z'’\- ]{2,40}$/.test(s)) return false;
+    var p = s.split(/\s+/);
+    if (p.length > 4) return false;
+    for (var i = 0; i < p.length; i++) if (NAO_NOME.indexOf(' ' + p[i] + ' ') !== -1) return false;
+    return true;
+  }
+  var tentNome = 0;
   function digitou(texto) {
     var t = String(texto || '').trim();
     if (!t || busy) return;
@@ -274,7 +285,14 @@
         perguntarDora(t, function () { etapa = 'nome'; bot('Voltando: como posso te chamar?'); }); return;
       }
       t = t.replace(/^(meu nome [eé]|me chamo|sou (o|a)?|pode me chamar de|eu sou (o|a)?|aqui [eé] (o|a)?)\s+/i, '').trim() || t;
-      nome = t.replace(/\s+/g, ' ').slice(0, 40).replace(/(^|\s)([a-zà-ú])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      if (!pareceNome(t) && tentNome < 2) {
+        tentNome++;
+        if (ehPergunta(t) || semPont.split(' ').length >= 3) {
+          perguntarDora(t, function () { etapa = 'nome'; bot('Voltando: como posso te chamar?'); }); return;
+        }
+        bot('Desculpa, não consegui entender o seu nome 😅 Como posso te chamar? Pode ser só o primeiro nome.'); return;
+      }
+      nome =t.replace(/\s+/g, ' ').slice(0, 40).replace(/(^|\s)([a-zà-ú])/g, function (m, a, b) { return a + b.toUpperCase(); });
       menu('Prazer, ' + nome + '! O que você precisa hoje?');
       return;
     }
