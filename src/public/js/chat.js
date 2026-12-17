@@ -20,7 +20,7 @@
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Abrir chat com a Dora');
   btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = '<svg viewBox="0 0 512 512" width="32" height="32" fill="none" stroke="currentColor" stroke-width="20" stroke-linejoin="round" aria-hidden="true"><path d="M133 428C158 396 168 376 168 358C108 336 76 290 76 232C76 140 160 84 257 84C355 84 440 140 440 232C440 318 372 378 258 378L245 378C225 406 190 426 150 428Z"/></svg>';
+  btn.innerHTML = '<img src="/img/dora.webp" alt="" width="261" height="300" decoding="async">';
 
   var panel = el('section', 'chat-panel');
   panel.hidden = true;
